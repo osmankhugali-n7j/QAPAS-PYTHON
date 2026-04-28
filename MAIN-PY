@@ -1,0 +1,91 @@
+import json
+
+class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    def get_grade(self):
+        if self.score >= 90:
+            return "A"
+        elif self.score >= 80:
+            return "B"
+        elif self.score >= 70:
+            return "C"
+        elif self.score >= 60:
+            return "D"
+        else:
+            return "F"
+
+
+def calculate_average(students):
+    total = sum(student.score for student in students)
+    return total / len(students) if students else 0
+
+
+def find_top_student(students):
+    return max(students, key=lambda s: s.score)
+
+
+def save_to_file(students, filename="students.json"):
+    data = [{"name": s.name, "score": s.score} for s in students]
+    with open(filename, "w") as f:
+        json.dump(data, f, indent=4)
+
+
+def load_from_file(filename="students.json"):
+    students = []
+    try:
+        with open(filename, "r") as f:
+            data = json.load(f)
+            for item in data:
+                students.append(Student(item["name"], item["score"]))
+    except FileNotFoundError:
+        print("No previous data found.")
+    except json.JSONDecodeError:
+        print("File is empty or corrupted.")
+    return students
+
+
+
+def main():
+    students = load_from_file()
+
+    choice = input("Do you want to add new students? (yes/no): ")
+
+    if choice.lower() == "yes":
+        try:
+            n = int(input("Enter number of students: "))
+        except ValueError:
+            print("Invalid number!")
+            return
+
+        for i in range(n):
+            name = input("Enter student name: ")
+            
+            try:
+                score = int(input("Enter student score: "))
+            except ValueError:
+                print("Invalid score! Skipping...")
+                continue
+
+            students.append(Student(name, score))
+
+        save_to_file(students)
+
+    print("\n--- Results ---")
+
+    for student in students:
+        print(f"{student.name} - Score: {student.score} - Grade: {student.get_grade()}")
+
+    if students:
+        avg = calculate_average(students)
+        top = find_top_student(students)
+
+        print("\nAverage Score:", avg)
+        print("Top Student:", top.name, "-", top.score)
+
+
+if __name__ == "__main__":
+    main()
+
